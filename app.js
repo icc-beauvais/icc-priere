@@ -1,4 +1,4 @@
-import { daySlots, slotLabel as labelFor, activeNotes } from "./schedule.js?v=4";
+import { daySlots, slotLabel as labelFor, activeNotes } from "./schedule.js?v=5";
 
 // Configuration Supabase (clé publique, prévue pour être dans le navigateur)
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";

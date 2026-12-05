@@ -1,4 +1,4 @@
-import { daySlots, slotLabel as labelFor } from "./schedule.js?v=4";
+import { daySlots, slotLabel as labelFor } from "./schedule.js?v=5";
 
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zrB685AkQNi2_xspA-S-DA_0-0n2SqW";

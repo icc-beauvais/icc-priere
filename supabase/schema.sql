@@ -69,6 +69,27 @@ language sql stable security definer set search_path = public as $$
   order by b.night, b.slot;
 $$;
 
+-- Horaire d'un créneau : heure de début, ou null si le créneau n'existe pas ce jour-là.
+-- ⚠️ Doit rester identique à public/schedule.js (côté site).
+-- Période spéciale : du 7 au 18 décembre 2026, un seul créneau 12h30–13h30 (remplace le soir).
+-- Sinon : soir 22h00 → 01h00, 6 créneaux de 30 min (slot 0..5).
+create or replace function public.slot_start(p_night date, p_slot int)
+returns timestamptz
+language plpgsql immutable set search_path = public as $$
+begin
+  if p_night between date '2026-12-07' and date '2026-12-18' then
+    if p_slot = 0 then
+      return (p_night + time '12:30') at time zone 'Europe/Paris';
+    end if;
+    return null;
+  end if;
+  if p_slot between 0 and 5 then
+    return ((p_night + time '22:00') + make_interval(mins => p_slot * 30)) at time zone 'Europe/Paris';
+  end if;
+  return null;
+end;
+$$;
+
 -- Réserver un créneau (rappels obligatoires : p_sub requis)
 create or replace function public.book_slot(p_night date, p_slot int, p_name text, p_sub jsonb default null)
 returns uuid
@@ -82,15 +103,15 @@ begin
     raise exception 'RAPPELS_OBLIGATOIRES';
   end if;
   if extract(isodow from p_night) not between 1 and 5 then
-    raise exception 'Seuls les soirs du lundi au vendredi sont disponibles';
+    raise exception 'Seuls les jours du lundi au vendredi sont disponibles';
   end if;
-  if p_slot not between 0 and 5 then
+  v_start := public.slot_start(p_night, p_slot);
+  if v_start is null then
     raise exception 'Créneau invalide';
   end if;
   if p_name is null or char_length(btrim(p_name)) not between 1 and 40 then
     raise exception 'Nom invalide';
   end if;
-  v_start := ((p_night + time '22:00') + make_interval(mins => p_slot * 30)) at time zone 'Europe/Paris';
   if v_start <= now() then
     raise exception 'Ce créneau est déjà passé';
   end if;
@@ -209,6 +230,7 @@ $$;
 -- Droits : le site (rôle anon) ne peut appeler QUE ces fonctions
 -- ---------------------------------------------------------------------
 revoke all on function public._admin_check(text) from public, anon, authenticated;
+revoke all on function public.slot_start(date, int) from public, anon, authenticated;
 revoke all on function public.get_slots(date, date) from public;
 revoke all on function public.book_slot(date, int, text, jsonb) from public;
 revoke all on function public.cancel_booking(uuid) from public;

@@ -32,6 +32,7 @@ Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min
 | Fichier | Rôle |
 |---|---|
 | `public/index.html` | Page principale : titre, verset, mode d'emploi, grille des créneaux, fenêtre de réservation, écran d'ouverture |
+| `public/schedule.js` | **Horaires** : horaire normal (22h–1h) et périodes spéciales (ex. midi du 7 au 18 décembre) |
 | `public/app.js` | Logique de la page : calcul des soirs (heure de Paris), réservation, « Mes créneaux », notifications |
 | `public/style.css` | Thème (couleurs, typo Anton/Inter, carrés colorés) |
 | `public/admin.html` · `admin.js` · `admin.css` | Espace responsable : liste par soir, recherche, export CSV, impression, suppression |
@@ -42,8 +43,8 @@ Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min
 | `supabase/schema.sql` | Structure complète de la base (tables, fonctions, droits, tâches planifiées) — sans secrets |
 
 ### Réglages faciles à changer
-- **Horaires / nombre de créneaux** : `SLOTS` et `slotLabel()` dans `app.js` et `admin.js`, `slot between 0 and 5`
-  et `time '22:00'` dans `book_slot` (`schema.sql`).
+- **Horaires / périodes spéciales** : `public/schedule.js` (horaire normal + `SPECIAL_PERIODS`) **et** la fonction
+  SQL `slot_start` (`supabase/schema.sql`, à exécuter dans le SQL Editor). Les deux doivent rester identiques.
 - **Jours** (lun→ven) : `wd < 1 || wd > 5` dans `app.js`/`admin.js`, `isodow ... between 1 and 5` dans `book_slot`.
 - **Nombre de soirs affichés** : `NIGHTS_SHOWN` dans `app.js`/`admin.js`.
 - **Moments des rappels** (60/30/5 min) : `STEPS` dans `send-reminders/index.ts`.
@@ -65,7 +66,7 @@ git add -A && git commit -m "Ce que j'ai changé" && git push && git subtree pus
 Le site est à jour 1 à 2 minutes plus tard.
 
 ⚠️ **Cache des téléphones** : quand tu modifies `style.css`, `app.js`, `admin.css` ou `admin.js`, augmente le
-numéro `?v=3` → `?v=4` dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
+numéro `?v=4` → `?v=5` (y compris l'import de `schedule.js` dans `app.js` et `admin.js`) dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
 
 ### Modifier la base ou les rappels
 - Base : tableau de bord Supabase → projet **icc-priere** → *SQL Editor*. Garder `supabase/schema.sql` à jour.

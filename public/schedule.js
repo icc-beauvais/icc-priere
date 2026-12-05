@@ -8,9 +8,10 @@
 export const DEFAULT_SCHEDULE = { h: 22, mi: 0, len: 30, count: 6 };
 
 // Périodes spéciales (dates incluses, lundi→vendredi seulement).
+// Ajouter note: "..." pour afficher un bandeau d'information sous le titre (facultatif).
 // Elles REMPLACENT l'horaire normal pendant ces jours-là.
 export const SPECIAL_PERIODS = [
-  { from: "2026-12-07", to: "2026-12-18", h: 12, mi: 30, len: 60, count: 1, note: "Du 7 au 18 décembre : prière de midi, 12h30 – 13h30 (à la place du soir)" },
+  { from: "2026-12-07", to: "2026-12-18", h: 12, mi: 30, len: 60, count: 1 },
 ];
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -34,5 +35,5 @@ export function slotLabel(dateKey, i) {
 
 // Notes des périodes spéciales encore à venir ou en cours
 export function activeNotes(todayKey) {
-  return SPECIAL_PERIODS.filter((p) => todayKey <= p.to).map((p) => p.note);
+  return SPECIAL_PERIODS.filter((p) => p.note && todayKey <= p.to).map((p) => p.note);
 }

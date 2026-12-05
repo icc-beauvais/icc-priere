@@ -66,7 +66,7 @@ git add -A && git commit -m "Ce que j'ai changé" && git push && git subtree pus
 Le site est à jour 1 à 2 minutes plus tard.
 
 ⚠️ **Cache des téléphones** : quand tu modifies `style.css`, `app.js`, `admin.css` ou `admin.js`, augmente le
-numéro `?v=4` → `?v=5` (y compris l'import de `schedule.js` dans `app.js` et `admin.js`) dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
+numéro `?v=5` → `?v=6` (y compris l'import de `schedule.js` dans `app.js` et `admin.js`) dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
 
 ### Modifier la base ou les rappels
 - Base : tableau de bord Supabase → projet **icc-priere** → *SQL Editor*. Garder `supabase/schema.sql` à jour.

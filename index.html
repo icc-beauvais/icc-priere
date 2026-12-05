@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <style>
     /* Écran d'ouverture : style intégré ici pour ne jamais dépendre d'un ancien style.css en cache */
     /* Écran d'ouverture */
@@ -57,7 +57,7 @@
   <!-- Écran d'ouverture (affiché quand l'app est ouverte depuis l'écran d'accueil) -->
   <div id="intro" aria-hidden="true">
     <div class="intro-inner">
-      <img class="intro-logo" src="img/logo-emblem.png?v=3" width="200" height="218" alt="" />
+      <img class="intro-logo" src="img/logo-emblem.png?v=4" width="200" height="218" alt="" />
       <div class="intro-city">Beauvais</div>
       <blockquote class="intro-verse">
         <p>« Le feu brûlera continuellement sur l'autel, il ne s'éteindra point. »</p>
@@ -99,7 +99,8 @@
       <cite>Lévitique 6:6</cite>
     </blockquote>
     <p class="sub">Lundi → Vendredi · <strong>22h – 1h</strong></p>
-    <p class="intro">Choisis ton créneau de 30 minutes. Une fois réservé, il n'est plus disponible pour les autres. Les rappels sont obligatoires : tu recevras une notification <strong>1h</strong>, <strong>30 min</strong> et <strong>5 min</strong> avant.</p>
+    <div class="special-note" id="special-note" hidden></div>
+    <p class="intro">Choisis ton créneau. Une fois réservé, il n'est plus disponible pour les autres. Les rappels sont obligatoires : tu recevras une notification <strong>1h</strong>, <strong>30 min</strong> et <strong>5 min</strong> avant.</p>
   </header>
 
   <main>
@@ -119,7 +120,7 @@
     </section>
 
     <section class="card">
-      <h2>Choisis un soir</h2>
+      <h2>Choisis un jour</h2>
       <div class="days" id="days" role="tablist"></div>
       <div class="slots" id="slots"></div>
       <p class="legend"><span class="dot free"></span> Libre <span class="dot taken"></span> Pris <span class="dot me"></span> Le tien</p>
@@ -146,6 +147,6 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=3" type="module"></script>
+  <script src="app.js?v=4" type="module"></script>
 </body>
 </html>

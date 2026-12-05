@@ -1,10 +1,11 @@
+import { daySlots, slotLabel as labelFor, activeNotes } from "./schedule.js?v=4";
+
 // Configuration Supabase (clé publique, prévue pour être dans le navigateur)
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zrB685AkQNi2_xspA-S-DA_0-0n2SqW";
 const VAPID_PUBLIC = "BOfeCz_SOmoaCLviwqLW9Tg3kc46ZLh9BomkmNior0lCR2xNe_YcrT4l-dFbpayljtWYY5j-cJhwLz0WHppKl0w";
 
 const TZ = "Europe/Paris";
-const SLOTS = 6; // 22:00 → 01:00, 30 min
 const NIGHTS_SHOWN = 10;
 const DAY_NAMES = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 const DAY_FULL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -30,13 +31,10 @@ function parisToDate(y, m, d, h, mi) {
 }
 const pad = (n) => String(n).padStart(2, "0");
 const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+// Horaires : voir schedule.js
 function slotStart(night, i) {
-  return new Date(parisToDate(night.y, night.m, night.d, 22, 0).getTime() + i * 30 * 60000);
-}
-function slotLabel(i) {
-  const a = 22 * 60 + i * 30, b = a + 30;
-  const f = (x) => `${pad(Math.floor(x / 60) % 24)}h${pad(x % 60)}`;
-  return `${f(a)} – ${f(b)}`;
+  const s = daySlots(night.key)[i];
+  return new Date(parisToDate(night.y, night.m, night.d, 0, 0).getTime() + s.start * 60000);
 }
 
 function buildNights() {
@@ -49,7 +47,7 @@ function buildNights() {
     if (wd < 1 || wd > 5) continue;
     const n = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), wd };
     n.key = iso(n.y, n.m, n.d);
-    if (slotStart(n, SLOTS - 1) <= now) continue; // nuit terminée
+    if (slotStart(n, daySlots(n.key).length - 1) <= now) continue; // journée terminée
     nights.push(n);
   }
   return nights;
@@ -83,7 +81,7 @@ async function refresh() {
     state.taken = new Map(rows.map((r) => [`${r.night}|${r.slot}`, r.name]));
     // nettoyer les jetons de créneaux supprimés ou passés
     const now = Date.now();
-    state.mine = mine.filter((b) => new Date(b.starts_at).getTime() + 30 * 60000 > now);
+    state.mine = mine.filter((b) => new Date(b.starts_at).getTime() + 60 * 60000 > now);
     tokens.set(mine.filter((b) => new Date(b.starts_at).getTime() > now - 86400000).map((b) => b.cancel_token));
     render();
   } catch (e) {
@@ -124,7 +122,7 @@ function render() {
   days.innerHTML = "";
   for (const n of state.nights) {
     let free = 0;
-    for (let i = 0; i < SLOTS; i++) if (!state.taken.has(`${n.key}|${i}`) && slotStart(n, i) > now) free++;
+    for (const { i } of daySlots(n.key)) if (!state.taken.has(`${n.key}|${i}`) && slotStart(n, i) > now) free++;
     const b = document.createElement("button");
     b.className = "day";
     b.setAttribute("role", "tab");
@@ -139,7 +137,7 @@ function render() {
   const slots = $("#slots");
   slots.innerHTML = "";
   if (night) {
-    for (let i = 0; i < SLOTS; i++) {
+    for (const { i } of daySlots(night.key)) {
       const k = `${night.key}|${i}`;
       const who = state.taken.get(k);
       const past = slotStart(night, i) <= now;
@@ -150,7 +148,7 @@ function render() {
       else if (who) { el.classList.add("taken"); status = `Pris par ${escapeHtml(who)}`; el.disabled = true; }
       else if (past) { el.classList.add("past"); status = "Passé"; el.disabled = true; }
       else el.onclick = () => openBooking(night, i);
-      el.innerHTML = `<span class="t">${slotLabel(i)}</span><span class="s">${status}</span>`;
+      el.innerHTML = `<span class="t">${labelFor(night.key, i)}</span><span class="s">${status}</span>`;
       slots.appendChild(el);
     }
   }
@@ -163,7 +161,7 @@ function render() {
     const [y, m, d] = b.night.split("-").map(Number);
     const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
     const li = document.createElement("li");
-    li.innerHTML = `<div class="what">${DAY_FULL[wd]} ${d} ${MONTHS[m - 1]} · ${slotLabel(b.slot)}
+    li.innerHTML = `<div class="what">${DAY_FULL[wd]} ${d} ${MONTHS[m - 1]} · ${labelFor(b.night, b.slot)}
       <small>${b.has_push ? "🔔 Rappels activés (1h, 30 min, 5 min)" : "🔕 Rappels non activés"}</small></div>
       <div class="btns"></div>`;
     const btns = li.querySelector(".btns");
@@ -201,7 +199,7 @@ let pending = null;
 const dlg = $("#book-dialog");
 function openBooking(night, i) {
   pending = { night, i };
-  $("#book-when").textContent = `${DAY_FULL[night.wd]} ${night.d} ${MONTHS[night.m - 1]} · ${slotLabel(i)}`;
+  $("#book-when").textContent = `${DAY_FULL[night.wd]} ${night.d} ${MONTHS[night.m - 1]} · ${labelFor(night.key, i)}`;
   $("#name").value = localStorage.getItem("icc_name") || "";
   $("#book-err").hidden = true;
   const block = pushBlocker();
@@ -280,7 +278,7 @@ async function enablePush(b, btn) {
 }
 
 async function cancelBooking(b, btn) {
-  if (!confirm(`Libérer ton créneau ${slotLabel(b.slot)} ? Il redeviendra disponible pour les autres.`)) return;
+  if (!confirm(`Libérer ton créneau ${labelFor(b.night, b.slot)} ? Il redeviendra disponible pour les autres.`)) return;
   btn.disabled = true;
   try {
     await rpc("cancel_booking", { p_token: b.cancel_token });
@@ -302,6 +300,10 @@ if (isIOS) $("#howto").classList.add("is-ios");
 
 function init() {
   state.nights = buildNights();
+  const t = parisParts(new Date());
+  const notes = activeNotes(iso(t.y, t.m, t.d));
+  $("#special-note").innerHTML = notes.map((n) => `<p>🕛 ${n}</p>`).join("");
+  $("#special-note").hidden = !notes.length;
   if (!state.nights.find((n) => n.key === state.selected)) state.selected = state.nights[0]?.key;
   render();
   refresh();

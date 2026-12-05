@@ -1,7 +1,8 @@
+import { daySlots, slotLabel as labelFor } from "./schedule.js?v=4";
+
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zrB685AkQNi2_xspA-S-DA_0-0n2SqW";
 const TZ = "Europe/Paris";
-const SLOTS = 6;
 const NIGHTS_SHOWN = 10;
 const DAY_FULL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -23,10 +24,10 @@ function parisToDate(y, m, d, h, mi) {
   return new Date(guess - (Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - guess));
 }
 const pad = (n) => String(n).padStart(2, "0");
-function slotLabel(i) {
-  const a = 22 * 60 + i * 30, b = a + 30;
-  const f = (x) => `${pad(Math.floor(x / 60) % 24)}h${pad(x % 60)}`;
-  return `${f(a)} – ${f(b)}`;
+// Horaires : voir schedule.js
+function slotStartMs(key, i) {
+  const [y, m, d] = key.split("-").map(Number);
+  return parisToDate(y, m, d, 0, 0).getTime() + daySlots(key)[i].start * 60000;
 }
 function nightTitle(key) {
   const [y, m, d] = key.split("-").map(Number);
@@ -42,9 +43,9 @@ function upcomingNights() {
     const wd = dt.getUTCDay();
     if (wd < 1 || wd > 5) continue;
     const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
-    const lastStart = new Date(parisToDate(y, m, d, 22, 0).getTime() + (SLOTS - 1) * 30 * 60000);
-    if (lastStart <= now) continue;
-    out.push(`${y}-${pad(m)}-${pad(d)}`);
+    const key = `${y}-${pad(m)}-${pad(d)}`;
+    if (slotStartMs(key, daySlots(key).length - 1) <= now) continue;
+    out.push(key);
   }
   return out;
 }
@@ -80,14 +81,14 @@ function render() {
   const now = Date.now();
   const q = state.q.trim().toLowerCase();
   const match = (r) => !q || r.name.toLowerCase().includes(q);
-  const upcoming = state.rows.filter((r) => new Date(r.starts_at).getTime() + 30 * 60000 > now);
+  const upcoming = state.rows.filter((r) => new Date(r.starts_at).getTime() + 60 * 60000 > now);
   const byKey = new Map(state.rows.map((r) => [`${r.night}|${r.slot}`, r]));
 
   // statistiques
   const nights = upcomingNights();
   let free = 0;
-  for (const n of nights) for (let i = 0; i < SLOTS; i++) {
-    const start = parisToDate(...n.split("-").map(Number), 22, 0).getTime() + i * 30 * 60000;
+  for (const n of nights) for (const { i } of daySlots(n)) {
+    const start = slotStartMs(n, i);
     if (!byKey.has(`${n}|${i}`) && start > now) free++;
   }
   $("#st-upcoming").textContent = upcoming.length;
@@ -101,22 +102,23 @@ function render() {
     for (const n of keys) {
       const rows = [];
       let booked = 0;
-      for (let i = 0; i < SLOTS; i++) {
+      const ds = daySlots(n);
+      for (const { i } of ds) {
         const r = byKey.get(`${n}|${i}`);
         if (r) booked++;
         if (q && !(r && match(r))) continue;
-        rows.push(rowHtml(i, r));
+        rows.push(rowHtml(n, i, r));
       }
       if (!rows.length) continue;
-      html += nightHtml(n, `${booked}/${SLOTS} réservés`, rows.join(""));
+      html += nightHtml(n, `${booked}/${ds.length} réservé${ds.length > 1 ? "s" : ""}`, rows.join(""));
     }
   } else {
-    const past = state.rows.filter((r) => new Date(r.starts_at).getTime() + 30 * 60000 <= now && match(r));
+    const past = state.rows.filter((r) => new Date(r.starts_at).getTime() + 60 * 60000 <= now && match(r));
     const groups = new Map();
     for (const r of past) (groups.get(r.night) || groups.set(r.night, []).get(r.night)).push(r);
     for (const n of [...groups.keys()].sort().reverse()) {
       const rs = groups.get(n);
-      html += nightHtml(n, `${rs.length} créneau${rs.length > 1 ? "x" : ""}`, rs.map((r) => rowHtml(r.slot, r)).join(""));
+      html += nightHtml(n, `${rs.length} créneau${rs.length > 1 ? "x" : ""}`, rs.map((r) => rowHtml(r.night, r.slot, r)).join(""));
     }
   }
   list.innerHTML = html || `<p class="empty">${q ? "Aucun résultat pour cette recherche." : "Aucune réservation pour l'instant."}</p>`;
@@ -127,12 +129,12 @@ function nightHtml(n, info, rows) {
     <table><thead><tr><th>Créneau</th><th>Nom</th><th class="col-when">Réservé le</th><th title="Rappels activés">🔔</th><th class="col-act"></th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
 }
-function rowHtml(i, r) {
-  if (!r) return `<tr><td class="time">${slotLabel(i)}</td><td class="free" colspan="4">— libre —</td></tr>`;
-  return `<tr><td class="time">${slotLabel(i)}</td><td class="name">${esc(r.name)}</td>
+function rowHtml(key, i, r) {
+  if (!r) return `<tr><td class="time">${labelFor(key, i)}</td><td class="free" colspan="4">— libre —</td></tr>`;
+  return `<tr><td class="time">${labelFor(key, i)}</td><td class="name">${esc(r.name)}</td>
     <td class="when col-when">${fmtDateTime.format(new Date(r.created_at))}</td>
     <td class="bell">${r.has_push ? "✅" : "—"}</td>
-    <td class="act"><button class="del" data-id="${r.id}" data-label="${esc(r.name)} · ${slotLabel(i)}">Supprimer</button></td></tr>`;
+    <td class="act"><button class="del" data-id="${r.id}" data-label="${esc(r.name)} · ${labelFor(key, i)}">Supprimer</button></td></tr>`;
 }
 
 /* ---------- actions ---------- */
@@ -148,7 +150,7 @@ async function remove(id, label) {
 function exportCsv() {
   const lines = [["Soir", "Créneau", "Nom", "Réservé le", "Rappels activés"]];
   for (const r of state.rows) {
-    lines.push([nightTitle(r.night), slotLabel(r.slot), r.name, fmtDateTime.format(new Date(r.created_at)), r.has_push ? "oui" : "non"]);
+    lines.push([nightTitle(r.night), labelFor(r.night, r.slot), r.name, fmtDateTime.format(new Date(r.created_at)), r.has_push ? "oui" : "non"]);
   }
   const csv = "﻿" + lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a");

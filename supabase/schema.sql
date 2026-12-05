@@ -253,7 +253,7 @@ grant execute on function public.admin_delete(text, uuid) to anon, authenticated
 -- insert into public.app_config(key, value) values
 --   ('vapid_public',  '<CLE_PUBLIQUE_VAPID>'),   -- aussi à mettre dans public/app.js (VAPID_PUBLIC)
 --   ('vapid_private', '<CLE_PRIVEE_VAPID>'),
---   ('vapid_subject', 'https://mathiawelia-cyber.github.io/icc-priere/');
+--   ('vapid_subject', 'https://icc-beauvais.github.io/icc-priere/');
 --
 -- Code responsable (saisi en MAJUSCULES) :
 -- insert into public.app_config(key, value)

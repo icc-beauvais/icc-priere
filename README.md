@@ -4,7 +4,7 @@ Application web installable (PWA) pour réserver un créneau de prière de 30 mi
 du **lundi au vendredi soir, de 22h à 1h**. Un créneau réservé n'est plus disponible pour les autres.
 Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min** avant le créneau.
 
-- Site en ligne : **https://mathiawelia-cyber.github.io/icc-priere/**
+- Site en ligne : **https://icc-beauvais.github.io/icc-priere/**
 - Espace responsable : bouton « Espace responsable » à droite du titre (protégé par un code)
 
 ---
@@ -76,7 +76,7 @@ numéro `?v=5` → `?v=6` (y compris l'import de `schedule.js` dans `app.js` et 
 ## Accès nécessaires
 | Pour… | Accès |
 |---|---|
-| Modifier le site | Collaborateur du dépôt GitHub `mathiawelia-cyber/icc-priere` |
+| Modifier le site | Collaborateur du dépôt GitHub `icc-beauvais/icc-priere` |
 | Modifier la base / les rappels | Membre de l'organisation Supabase qui contient le projet `icc-priere` |
 | Voir les réservations | Code de l'Espace responsable (donné en privé, jamais dans le code) |
 

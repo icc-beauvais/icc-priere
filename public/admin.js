@@ -1,9 +1,9 @@
-import { daySlots, slotLabel as labelFor } from "./schedule.js?v=7";
+import { daySlots, slotLabel as labelFor } from "./schedule.js?v=8";
 
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zrB685AkQNi2_xspA-S-DA_0-0n2SqW";
 const TZ = "Europe/Paris";
-const NIGHTS_SHOWN = 7; // une semaine, du lundi au dimanche
+const NIGHTS_SHOWN = 10; // jours affichés, à partir d'aujourd'hui
 const DAY_FULL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
@@ -44,7 +44,6 @@ function upcomingNights() {
     const key = `${y}-${pad(m)}-${pad(d)}`;
     if (slotStartMs(key, daySlots(key).length - 1) <= now) continue;
     out.push(key);
-    if (dt.getUTCDay() === 0) break; // on s'arrête au dimanche, comme dans app.js
   }
   return out;
 }

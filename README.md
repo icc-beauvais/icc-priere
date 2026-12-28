@@ -47,7 +47,7 @@ Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min
   SQL `slot_start` (`supabase/schema.sql`, à exécuter dans le SQL Editor). Les deux doivent rester identiques.
 - **Jours** : tous les jours. Pour en exclure, filtrer dans `buildNights` (`app.js`), `upcomingNights` (`admin.js`) et `book_slot` (SQL).
 - **Nombre de créneaux** : 8 maximum (contrainte `bookings_slot_check` dans la base).
-- **Jours affichés** : la semaine en cours, jusqu'au dimanche (`NIGHTS_SHOWN` et l'arrêt au dimanche dans `buildNights` de `app.js` et `upcomingNights` de `admin.js`).
+- **Nombre de jours affichés** : `NIGHTS_SHOWN` dans `app.js`/`admin.js` (10 jours glissants, sans date de fin ; 21 maximum, limite de `book_slot`).
 - **Moments des rappels** (60/30/5 min) : `STEPS` dans `send-reminders/index.ts`.
 - **Textes, verset, couleurs** : `index.html` et `style.css`.
 
@@ -67,7 +67,7 @@ git add -A && git commit -m "Ce que j'ai changé" && git push && git subtree pus
 Le site est à jour 1 à 2 minutes plus tard.
 
 ⚠️ **Cache des téléphones** : quand tu modifies `style.css`, `app.js`, `admin.css` ou `admin.js`, augmente le
-numéro `?v=7` → `?v=8` (y compris l'import de `schedule.js` dans `app.js` et `admin.js`) dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
+numéro `?v=8` → `?v=9` (y compris l'import de `schedule.js` dans `app.js` et `admin.js`) dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
 
 ### Modifier la base ou les rappels
 - Base : tableau de bord Supabase → projet **icc-priere** → *SQL Editor*. Garder `supabase/schema.sql` à jour.

@@ -1,7 +1,7 @@
 # Chaîne de prière · ICC Beauvais
 
 Application web installable (PWA) pour réserver un créneau de prière de 30 min,
-du **lundi au vendredi soir, de 22h à 1h**. Un créneau réservé n'est plus disponible pour les autres.
+du **lundi au dimanche soir, de 22h à 5h30**. Un créneau réservé n'est plus disponible pour les autres.
 Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min** avant le créneau.
 
 - Site en ligne : **https://icc-beauvais.github.io/icc-priere/**

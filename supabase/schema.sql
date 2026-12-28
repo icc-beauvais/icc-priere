@@ -77,14 +77,14 @@ create or replace function public.slot_start(p_night date, p_slot int)
 returns timestamptz
 language plpgsql immutable set search_path = public as $$
 begin
-  if p_night between date '2026-12-07' and date '2026-12-18' then
+  if p_night between date '2027-01-04' and date '2027-02-28' then
     if p_slot = 0 then
-      return (p_night + time '12:30') at time zone 'Europe/Paris';
+      return (p_night + time '22:00') at time zone 'Europe/Paris';
     end if;
     return null;
   end if;
   if p_slot between 0 and 5 then
-    return ((p_night + time '22:00') + make_interval(mins => p_slot * 30)) at time zone 'Europe/Paris';
+    return ((p_night + time '22:00') + make_interval(mins => p_slot * 60)) at time zone 'Europe/Paris';
   end if;
   return null;
 end;

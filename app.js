@@ -1,4 +1,4 @@
-import { daySlots, slotLabel as labelFor, activeNotes } from "./schedule.js?v=6";
+import { daySlots, slotLabel as labelFor, activeNotes } from "./schedule.js?v=7";
 
 // Configuration Supabase (clé publique, prévue pour être dans le navigateur)
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";
@@ -6,7 +6,7 @@ const SUPABASE_KEY = "sb_publishable_zrB685AkQNi2_xspA-S-DA_0-0n2SqW";
 const VAPID_PUBLIC = "BOfeCz_SOmoaCLviwqLW9Tg3kc46ZLh9BomkmNior0lCR2xNe_YcrT4l-dFbpayljtWYY5j-cJhwLz0WHppKl0w";
 
 const TZ = "Europe/Paris";
-const NIGHTS_SHOWN = 10;
+const NIGHTS_SHOWN = 7; // une semaine, du lundi au dimanche
 const DAY_NAMES = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 const DAY_FULL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -47,6 +47,7 @@ function buildNights() {
     n.key = iso(n.y, n.m, n.d);
     if (slotStart(n, daySlots(n.key).length - 1) <= now) continue; // journée terminée
     nights.push(n);
+    if (wd === 0) break; // on s'arrête au dimanche : la semaine suivante s'ouvre le lundi
   }
   return nights;
 }

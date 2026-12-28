@@ -4,14 +4,14 @@
 //  fonction SQL public.slot_start (voir supabase/schema.sql).
 // =====================================================================
 
-// Horaire normal : du lundi au vendredi, 22h00 → 01h00, 6 créneaux de 30 min
-export const DEFAULT_SCHEDULE = { h: 22, mi: 0, len: 30, count: 6 };
+// Horaire normal : du lundi au dimanche, 22h00 → 05h30, 7 créneaux de 60 min et un créneau de 30 min
+export const DEFAULT_SCHEDULE = { h: 22, mi: 0, len: 60, count: 8 };
 
 // Périodes spéciales (dates incluses, lundi→vendredi seulement).
 // Ajouter note: "..." pour afficher un bandeau d'information sous le titre (facultatif).
 // Elles REMPLACENT l'horaire normal pendant ces jours-là.
 export const SPECIAL_PERIODS = [
-  { from: "2026-12-07", to: "2026-12-18", h: 12, mi: 30, len: 60, count: 1 },
+  { from: "2027-01-04", to: "2027-02-28", h: 22, mi: 0, len: 60, count: 8 },
 ];
 
 const pad = (n) => String(n).padStart(2, "0");

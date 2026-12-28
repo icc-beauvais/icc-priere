@@ -25,26 +25,24 @@ function parisParts(date) {
 }
 function parisToDate(y, m, d, h, mi) {
   const guess = Date.UTC(y, m - 1, d, h, mi);
-  const p = parisParts(new Date(guess));
-  const offset = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - guess;
-  return new Date(guess - offset);
+  const offset = (t) => { const p = parisParts(new Date(t)); return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - t; };
+  return new Date(guess - offset(guess - offset(guess))); // 2 passes : juste aussi les nuits de changement d'heure
 }
 const pad = (n) => String(n).padStart(2, "0");
 const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 // Horaires : voir schedule.js
 function slotStart(night, i) {
   const s = daySlots(night.key)[i];
-  return new Date(parisToDate(night.y, night.m, night.d, 0, 0).getTime() + s.start * 60000);
+  return parisToDate(night.y, night.m, night.d, 0, s.start);
 }
 
 function buildNights() {
   const now = new Date();
-  const base = parisParts(new Date(now.getTime() - 60 * 60000)); // après minuit, la nuit de la veille continue
+  const base = parisParts(now);
   const nights = [];
-  for (let k = 0; nights.length < NIGHTS_SHOWN && k < 21; k++) {
+  for (let k = -1; nights.length < NIGHTS_SHOWN && k < 21; k++) { // k = -1 : après minuit, la nuit de la veille continue
     const dt = new Date(Date.UTC(base.y, base.m - 1, base.d + k));
     const wd = dt.getUTCDay();
-    if (wd < 1 || wd > 5) continue;
     const n = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), wd };
     n.key = iso(n.y, n.m, n.d);
     if (slotStart(n, daySlots(n.key).length - 1) <= now) continue; // journée terminée

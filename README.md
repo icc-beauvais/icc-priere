@@ -1,6 +1,6 @@
 # Chaîne de prière · ICC Beauvais
 
-Application web installable (PWA) pour réserver un créneau de prière de 30 min,
+Application web installable (PWA) pour réserver un créneau de prière d'1h (le dernier de 30 min),
 du **lundi au dimanche soir, de 22h à 5h30**. Un créneau réservé n'est plus disponible pour les autres.
 Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min** avant le créneau.
 
@@ -32,7 +32,7 @@ Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min
 | Fichier | Rôle |
 |---|---|
 | `public/index.html` | Page principale : titre, verset, mode d'emploi, grille des créneaux, fenêtre de réservation, écran d'ouverture |
-| `public/schedule.js` | **Horaires** : horaire normal (22h–1h) et périodes spéciales (ex. midi du 7 au 18 décembre) |
+| `public/schedule.js` | **Horaires** : horaire normal (22h–5h30) et périodes spéciales (ex. midi du 7 au 18 décembre) |
 | `public/app.js` | Logique de la page : calcul des soirs (heure de Paris), réservation, « Mes créneaux », notifications |
 | `public/style.css` | Thème (couleurs, typo Anton/Inter, carrés colorés) |
 | `public/admin.html` · `admin.js` · `admin.css` | Espace responsable : liste par soir, recherche, export CSV, impression, suppression |
@@ -45,7 +45,8 @@ Des **rappels obligatoires** sont envoyés en notification **1h, 30 min et 5 min
 ### Réglages faciles à changer
 - **Horaires / périodes spéciales** : `public/schedule.js` (horaire normal + `SPECIAL_PERIODS`) **et** la fonction
   SQL `slot_start` (`supabase/schema.sql`, à exécuter dans le SQL Editor). Les deux doivent rester identiques.
-- **Jours** (lun→ven) : `wd < 1 || wd > 5` dans `app.js`/`admin.js`, `isodow ... between 1 and 5` dans `book_slot`.
+- **Jours** : tous les jours. Pour en exclure, filtrer dans `buildNights` (`app.js`), `upcomingNights` (`admin.js`) et `book_slot` (SQL).
+- **Nombre de créneaux** : 8 maximum (contrainte `bookings_slot_check` dans la base).
 - **Nombre de soirs affichés** : `NIGHTS_SHOWN` dans `app.js`/`admin.js`.
 - **Moments des rappels** (60/30/5 min) : `STEPS` dans `send-reminders/index.ts`.
 - **Textes, verset, couleurs** : `index.html` et `style.css`.
@@ -66,7 +67,7 @@ git add -A && git commit -m "Ce que j'ai changé" && git push && git subtree pus
 Le site est à jour 1 à 2 minutes plus tard.
 
 ⚠️ **Cache des téléphones** : quand tu modifies `style.css`, `app.js`, `admin.css` ou `admin.js`, augmente le
-numéro `?v=5` → `?v=6` (y compris l'import de `schedule.js` dans `app.js` et `admin.js`) dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
+numéro `?v=6` → `?v=7` (y compris l'import de `schedule.js` dans `app.js` et `admin.js`) dans `index.html` / `admin.html`, sinon certains téléphones garderont l'ancienne version.
 
 ### Modifier la base ou les rappels
 - Base : tableau de bord Supabase → projet **icc-priere** → *SQL Editor*. Garder `supabase/schema.sql` à jour.

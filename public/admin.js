@@ -20,14 +20,14 @@ function parisParts(date) {
 }
 function parisToDate(y, m, d, h, mi) {
   const guess = Date.UTC(y, m - 1, d, h, mi);
-  const p = parisParts(new Date(guess));
-  return new Date(guess - (Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - guess));
+  const offset = (t) => { const p = parisParts(new Date(t)); return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - t; };
+  return new Date(guess - offset(guess - offset(guess)));
 }
 const pad = (n) => String(n).padStart(2, "0");
 // Horaires : voir schedule.js
 function slotStartMs(key, i) {
   const [y, m, d] = key.split("-").map(Number);
-  return parisToDate(y, m, d, 0, 0).getTime() + daySlots(key)[i].start * 60000;
+  return parisToDate(y, m, d, 0, daySlots(key)[i].start).getTime();
 }
 function nightTitle(key) {
   const [y, m, d] = key.split("-").map(Number);
@@ -36,12 +36,10 @@ function nightTitle(key) {
 }
 function upcomingNights() {
   const now = new Date();
-  const base = parisParts(new Date(now.getTime() - 60 * 60000));
+  const base = parisParts(now);
   const out = [];
-  for (let k = 0; out.length < NIGHTS_SHOWN && k < 21; k++) {
+  for (let k = -1; out.length < NIGHTS_SHOWN && k < 21; k++) {
     const dt = new Date(Date.UTC(base.y, base.m - 1, base.d + k));
-    const wd = dt.getUTCDay();
-    if (wd < 1 || wd > 5) continue;
     const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
     const key = `${y}-${pad(m)}-${pad(d)}`;
     if (slotStartMs(key, daySlots(key).length - 1) <= now) continue;

@@ -15,12 +15,12 @@ create extension if not exists pgcrypto with schema extensions;
 -- Tables
 -- ---------------------------------------------------------------------
 
--- Une réservation = un soir (night, lundi→vendredi) + un créneau (slot 0..5)
--- slot 0 = 22h00, 1 = 22h30, 2 = 23h00, 3 = 23h30, 4 = 00h00, 5 = 00h30
+-- Une réservation = un soir (night, tous les jours) + un créneau (slot 0..7)
+-- slot 0 = 22h00, 1 = 23h00, 2 = 00h00, … 6 = 04h00, 7 = 05h00 (30 min)
 create table public.bookings (
   id uuid primary key default gen_random_uuid(),
   night date not null,
-  slot smallint not null check (slot between 0 and 5),
+  slot smallint not null check (slot between 0 and 7),
   name text not null check (char_length(btrim(name)) between 1 and 40),
   starts_at timestamptz not null,
   cancel_token uuid not null default gen_random_uuid(), -- gardé dans le téléphone, permet de libérer son créneau
@@ -71,19 +71,12 @@ $$;
 
 -- Horaire d'un créneau : heure de début, ou null si le créneau n'existe pas ce jour-là.
 -- ⚠️ Doit rester identique à public/schedule.js (côté site).
--- Période spéciale : du 7 au 18 décembre 2026, un seul créneau 12h30–13h30 (remplace le soir).
--- Sinon : soir 22h00 → 01h00, 6 créneaux de 30 min (slot 0..5).
+-- Tous les soirs : 22h00 → 05h30, 7 créneaux de 60 min (slot 0..6) puis un de 30 min (slot 7, à 05h00).
 create or replace function public.slot_start(p_night date, p_slot int)
 returns timestamptz
 language plpgsql immutable set search_path = public as $$
 begin
-  if p_night between date '2027-01-04' and date '2027-02-28' then
-    if p_slot = 0 then
-      return (p_night + time '22:00') at time zone 'Europe/Paris';
-    end if;
-    return null;
-  end if;
-  if p_slot between 0 and 5 then
+  if p_slot between 0 and 7 then
     return ((p_night + time '22:00') + make_interval(mins => p_slot * 60)) at time zone 'Europe/Paris';
   end if;
   return null;
@@ -101,9 +94,6 @@ declare
 begin
   if p_sub is null or coalesce(p_sub->>'endpoint', '') = '' then
     raise exception 'RAPPELS_OBLIGATOIRES';
-  end if;
-  if extract(isodow from p_night) not between 1 and 5 then
-    raise exception 'Seuls les jours du lundi au vendredi sont disponibles';
   end if;
   v_start := public.slot_start(p_night, p_slot);
   if v_start is null then

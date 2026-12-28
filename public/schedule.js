@@ -4,14 +4,17 @@
 //  fonction SQL public.slot_start (voir supabase/schema.sql).
 // =====================================================================
 
-// Horaire normal : du lundi au dimanche, 22h00 → 05h30, 7 créneaux de 60 min et un créneau de 30 min
-export const DEFAULT_SCHEDULE = { h: 22, mi: 0, len: 60, count: 8 };
+// Horaire normal : du lundi au dimanche, 22h00 → 05h30, 7 créneaux de 60 min et un dernier de 30 min
+// h, mi = heure de début · len = durée d'un créneau (min) · count = nombre de créneaux
+// lastLen = durée du dernier créneau, s'il est différent des autres (facultatif)
+export const DEFAULT_SCHEDULE = { h: 22, mi: 0, len: 60, count: 8, lastLen: 30 };
 
-// Périodes spéciales (dates incluses, lundi→vendredi seulement).
+// Périodes spéciales (dates incluses).
 // Ajouter note: "..." pour afficher un bandeau d'information sous le titre (facultatif).
 // Elles REMPLACENT l'horaire normal pendant ces jours-là.
 export const SPECIAL_PERIODS = [
-  { from: "2027-01-04", to: "2027-02-28", h: 22, mi: 0, len: 60, count: 8 },
+  // Période passée : à garder pour que l'Espace responsable affiche les bonnes heures dans « Passés »
+  { from: "2026-12-07", to: "2026-12-18", h: 12, mi: 30, len: 60, count: 1 },
 ];
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -23,7 +26,7 @@ export function scheduleFor(dateKey) {
 // Liste des créneaux d'un jour : [{ i, start (minutes depuis minuit), len }]
 export function daySlots(dateKey) {
   const s = scheduleFor(dateKey);
-  return Array.from({ length: s.count }, (_, i) => ({ i, start: s.h * 60 + s.mi + i * s.len, len: s.len }));
+  return Array.from({ length: s.count }, (_, i) => ({ i, start: s.h * 60 + s.mi + i * s.len, len: i === s.count - 1 ? s.lastLen || s.len : s.len }));
 }
 
 export function slotLabel(dateKey, i) {

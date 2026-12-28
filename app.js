@@ -1,4 +1,4 @@
-import { daySlots, slotLabel as labelFor, activeNotes } from "./schedule.js?v=8";
+import { daySlots, slotLabel as labelFor, activeNotes, isOpenDay } from "./schedule.js?v=9";
 
 // Configuration Supabase (clé publique, prévue pour être dans le navigateur)
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";
@@ -46,6 +46,7 @@ function buildNights() {
     const n = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), wd };
     n.key = iso(n.y, n.m, n.d);
     if (slotStart(n, daySlots(n.key).length - 1) <= now) continue; // journée terminée
+    if (!isOpenDay(n.key, iso(base.y, base.m, base.d))) continue; // voir OPEN_PERIOD dans schedule.js
     nights.push(n);
   }
   return nights;

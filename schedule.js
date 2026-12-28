@@ -17,6 +17,14 @@ export const SPECIAL_PERIODS = [
   { from: "2026-12-07", to: "2026-12-18", h: 12, mi: 30, len: 60, count: 1 },
 ];
 
+// Jours ouverts à la réservation (dates incluses). Seuls ces jours sont affichés.
+// Une fois la dernière date passée, l'affichage normal reprend (les 10 prochains jours).
+// Mettre null pour revenir tout de suite à l'affichage normal.
+export const OPEN_PERIOD = { from: "2027-01-04", to: "2027-01-10" };
+export function isOpenDay(dateKey, todayKey) {
+  return !OPEN_PERIOD || todayKey > OPEN_PERIOD.to || (dateKey >= OPEN_PERIOD.from && dateKey <= OPEN_PERIOD.to);
+}
+
 const pad = (n) => String(n).padStart(2, "0");
 
 export function scheduleFor(dateKey) {

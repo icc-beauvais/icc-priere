@@ -1,4 +1,4 @@
-import { daySlots, slotLabel as labelFor } from "./schedule.js?v=8";
+import { daySlots, slotLabel as labelFor, isOpenDay } from "./schedule.js?v=9";
 
 const SUPABASE_URL = "https://ryxvdqlneuzxryzxvgfj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zrB685AkQNi2_xspA-S-DA_0-0n2SqW";
@@ -43,6 +43,7 @@ function upcomingNights() {
     const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
     const key = `${y}-${pad(m)}-${pad(d)}`;
     if (slotStartMs(key, daySlots(key).length - 1) <= now) continue;
+    if (!isOpenDay(key, `${base.y}-${pad(base.m)}-${pad(base.d)}`)) continue;
     out.push(key);
   }
   return out;
